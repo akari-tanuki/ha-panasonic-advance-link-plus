@@ -1,0 +1,10 @@
+{
+  "domain": "advancelinkplus",
+  "name": "Panasonic Advance Link Plus",
+  "config_flow": true,
+  "dependencies": [],
+  "codeowners": [],
+  "requirements": [],
+  "version":  "0.1.0",
+  "iot_class": "local_polling"
+}
