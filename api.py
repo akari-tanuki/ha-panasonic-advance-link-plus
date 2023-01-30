@@ -49,6 +49,15 @@ class AdvanceLinkPlusAPI:
             async with session.get(main_url) as resp:
                 result = await resp.json()
                 self.houseId = result["houseId"]
+            # some scenes don't have a group (i.e. everything on/off)
+            scenes_url = f'http://{host}:{port}/api/advancelinkplus/scenes'
+            async with session.get(scenes_url) as resp:
+                scenesJSON = await resp.json()
+                scenes: list[AdvanceLinkScene] = []
+                for sceneJSON in scenesJSON["sceneList"]:
+                    if "groupId" not in sceneJSON:
+                        scenes.append(AdvanceLinkScene(sceneJSON["sceneId"], sceneJSON["sceneName"], sceneJSON["operationType"]))
+                self.groups.append(AdvanceLinkGroup(0, "Global", scenes))
             groups_url = f'http://{host}:{port}/api/advancelinkplus/groups'
             async with session.get(groups_url) as resp:
                 groupsJSON = await resp.json()
