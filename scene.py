@@ -1,6 +1,7 @@
 """Support for scene platform for Hue scenes (V2 only)."""
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from .const import DOMAIN
@@ -13,9 +14,8 @@ from homeassistant.helpers import entity_platform
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 
-from .const import DOMAIN
-
 SERVICE_ACTIVATE_SCENE = "activate_scene"
+_LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -54,8 +54,9 @@ class AdvanceLinkPlusSceneEntity(SceneEntity):
         return f"{self.group.name} Lights {self.scene.name}"
 
     async def async_activate(self, **kwargs: Any) -> None:
-        """Activate Hue scene."""
-        await self.hass.services.async_call("echonetlite", "set_value_int_1B", {"entity_id": self.echonet_lightsystem_entity_id, "value": self.scene.id})
+        """Activate Advance Link Plus scene."""
+        #self.hass.states.set(self.echonet_lightsystem_entity_id, str(self.scene.id), force_update=True)
+        await self.hass.services.async_call("number", "set_value", {"entity_id": self.echonet_lightsystem_entity_id, "value": self.scene.id})
 
     @property
     def unique_id(self):

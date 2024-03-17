@@ -24,7 +24,7 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
         vol.Required("host"): str,
         vol.Required("port", default=3000): vol.Coerce(int),
         vol.Required("echonet_lightsystem_entity_id"): selector.EntitySelector(
-            selector.EntitySelectorConfig(integration="echonetlite", domain=Platform.SENSOR, device_class="echonetlite_light_scene"),
+            selector.EntitySelectorConfig(integration="echonetlite", domain=Platform.NUMBER, device_class="echonetlite_light_scene"),
         ),
     }
 )
