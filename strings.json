@@ -1,0 +1,69 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Panasonic Advance Link Plus",
+        "description": "Enter your Advance Link Plus account credentials. These are the same values previously set as environment variables in the editor server.",
+        "data": {
+          "house_id": "House ID",
+          "mobile_id": "Mobile ID",
+          "token": "Token",
+          "app_version": "App version",
+          "echonet_scene_control_entity_id": "ECHONET scene control entity"
+        },
+        "data_description": {
+          "house_id": "Your Advance Link Plus house ID (ADVANCELINKPLUS_HOUSEID).",
+          "mobile_id": "Your mobile device ID (ADVANCELINKPLUS_MOBILEID).",
+          "token": "Your authentication token (ADVANCELINKPLUS_TOKEN).",
+          "app_version": "App sequence version. Leave as default unless instructed otherwise.",
+          "echonet_scene_control_entity_id": "The ECHONET Lite scene control entity to activate lighting scenes."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Advance Link Plus",
+        "description": "Update your connection credentials. The new values will be validated before saving.",
+        "data": {
+          "house_id": "House ID",
+          "mobile_id": "Mobile ID",
+          "token": "Token",
+          "app_version": "App version",
+          "echonet_scene_control_entity_id": "ECHONET scene control entity"
+        },
+        "data_description": {
+          "house_id": "Your Advance Link Plus house ID.",
+          "mobile_id": "Your mobile device ID.",
+          "token": "Your authentication token.",
+          "app_version": "App sequence version. Leave as default unless instructed otherwise.",
+          "echonet_scene_control_entity_id": "The ECHONET Lite scene control entity used to activate lighting scenes."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the Panasonic server. Check your network and credentials.",
+      "invalid_auth": "Authentication failed. Verify your Mobile ID and Token.",
+      "unknown": "Unexpected error. Check the Home Assistant logs for details."
+    },
+    "abort": {
+      "already_configured": "This Advance Link Plus house is already configured.",
+      "reconfigure_successful": "Configuration updated successfully."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Panel Settings",
+        "description": "Configure how the Lights Editor panel appears in the sidebar.",
+        "data": {
+          "sidebar_title": "Sidebar title",
+          "sidebar_icon": "Sidebar icon",
+          "sidebar_visible": "Show in sidebar"
+        },
+        "data_description": {
+          "sidebar_title": "The name displayed in the HA sidebar.",
+          "sidebar_icon": "Material Design icon (e.g. mdi:lightbulb-group).",
+          "sidebar_visible": "When disabled, the panel is hidden from the sidebar."
+        }
+      }
+    }
+  }
+}

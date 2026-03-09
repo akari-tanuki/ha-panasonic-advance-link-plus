@@ -2,7 +2,7 @@
   "domain": "advancelinkplus",
   "name": "Panasonic Advance Link Plus",
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["frontend"],
   "codeowners": [],
   "requirements": [],
   "version":  "0.1.0",

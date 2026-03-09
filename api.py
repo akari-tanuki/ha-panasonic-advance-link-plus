@@ -1,6 +1,7 @@
 """Panasonic Advance Link Plus API client."""
 
 import asyncio
+import json as json_mod
 import logging
 import os
 import ssl
@@ -147,6 +148,8 @@ class AdvanceLinkPlusAPI:
         self._mobile_id: str = ""
         self._token: str = ""
         self._app_version: str = DEFAULT_APP_VERSION
+        self._ssl_context: ssl.SSLContext | None = None
+        self._session: aiohttp.ClientSession | None = None
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -175,33 +178,108 @@ class AdvanceLinkPlusAPI:
         self.groups = []
 
         loop = asyncio.get_running_loop()
-        ssl_context = await loop.run_in_executor(None, _build_ssl_context)
-        connector = aiohttp.TCPConnector(ssl=ssl_context)
-        base_url = f"{PANASONIC_API_BASE}/{house_id}"
+        self._ssl_context = await loop.run_in_executor(None, _build_ssl_context)
+        connector = aiohttp.TCPConnector(ssl=self._ssl_context)
+        self._session = aiohttp.ClientSession(
+            connector=connector, timeout=aiohttp.ClientTimeout(total=30)
+        )
 
-        async with aiohttp.ClientSession(connector=connector) as session:
-            headers = self._headers()
+        # Load scenes that have no group (global scenes)
+        scenes_json = await self._request("GET", "scenes")
+        _LOGGER.debug("Scenes response: %s", scenes_json)
+        global_scenes: list[AdvanceLinkScene] = [
+            AdvanceLinkScene(s["sceneId"], s["sceneName"], s["operationType"])
+            for s in scenes_json.get("sceneList", [])
+            if "groupId" not in s
+        ]
+        self.groups.append(AdvanceLinkGroup(0, "Global", global_scenes))
 
-            # Load scenes that have no group (global scenes)
-            async with session.get(f"{base_url}/scenes", headers=headers) as resp:
-                resp.raise_for_status()
-                scenes_json = await resp.json(content_type=None)
-            _LOGGER.debug("Scenes response: %s", scenes_json)
-            global_scenes: list[AdvanceLinkScene] = [
+        # Load groups with their scenes
+        groups_json = await self._request("GET", "groups")
+        _LOGGER.debug("Groups response: %s", groups_json)
+        for g in groups_json.get("groupList", []):
+            scenes = [
                 AdvanceLinkScene(s["sceneId"], s["sceneName"], s["operationType"])
-                for s in scenes_json.get("sceneList", [])
-                if "groupId" not in s
+                for s in g.get("sceneList", [])
             ]
-            self.groups.append(AdvanceLinkGroup(0, "Global", global_scenes))
+            self.groups.append(AdvanceLinkGroup(g["groupId"], g["groupName"], scenes))
 
-            # Load groups with their scenes
-            async with session.get(f"{base_url}/groups", headers=headers) as resp:
-                resp.raise_for_status()
-                groups_json = await resp.json(content_type=None)
-            _LOGGER.debug("Groups response: %s", groups_json)
-            for g in groups_json.get("groupList", []):
-                scenes = [
-                    AdvanceLinkScene(s["sceneId"], s["sceneName"], s["operationType"])
-                    for s in g.get("sceneList", [])
-                ]
-                self.groups.append(AdvanceLinkGroup(g["groupId"], g["groupName"], scenes))
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        json: dict | None = None,
+        params: dict | None = None,
+    ) -> dict:
+        """Make an authenticated mTLS request to the Panasonic API."""
+        url = f"{PANASONIC_API_BASE}/{self._house_id}/{path}"
+        headers = self._headers()
+        data: bytes | None = None
+        if json is not None:
+            headers["Content-Type"] = "application/json"
+            data = json_mod.dumps(json, separators=(",", ":")).encode("utf-8")
+        _LOGGER.debug(
+            "API request: %s %s headers=%s body=%s",
+            method, url, headers, data,
+        )
+        assert self._session is not None, "Call connect() before making requests"
+        async with self._session.request(
+            method, url, headers=headers, data=data, params=params
+        ) as resp:
+            body = await resp.read()
+            _LOGGER.debug(
+                "API response: %s %s headers=%s body=%s",
+                resp.status, resp.reason, dict(resp.headers), body[:500] if body else b"",
+            )
+            resp.raise_for_status()
+            if not body:
+                return {}
+            return json_mod.loads(body)
+
+    async def close(self) -> None:
+        """Close the underlying HTTP session."""
+        if self._session and not self._session.closed:
+            await self._session.close()
+            self._session = None
+
+    # --- Groups ---
+
+    async def get_groups(self) -> dict:
+        return await self._request("GET", "groups")
+
+    async def get_group(self, group_id: int) -> dict:
+        return await self._request("GET", f"groups/{group_id}")
+
+    async def create_group(self, data: dict) -> dict:
+        return await self._request("POST", "groups", json=data)
+
+    async def update_group(self, group_id: int, data: dict) -> dict:
+        return await self._request("PUT", f"groups/{group_id}", json=data)
+
+    async def delete_group(self, group_id: int) -> dict:
+        return await self._request("DELETE", f"groups/{group_id}")
+
+    # --- Scenes ---
+
+    async def get_scene(self, scene_id: int) -> dict:
+        return await self._request("GET", f"scenes/{scene_id}")
+
+    async def create_scene(self, data: dict) -> dict:
+        return await self._request("POST", "scenes", json=data)
+
+    async def update_scene(self, scene_id: int, data: dict) -> dict:
+        return await self._request("PUT", f"scenes/{scene_id}", json=data)
+
+    async def delete_scene(self, scene_id: int) -> dict:
+        return await self._request("DELETE", f"scenes/{scene_id}")
+
+    # --- Switches / Properties ---
+
+    async def get_switches(self) -> dict:
+        return await self._request("GET", "switches")
+
+    async def get_properties(self, force: bool = False) -> dict:
+        return await self._request(
+            "GET", "properties",
+            params={"forceGetStatusFlag": "true" if force else "false"},
+        )

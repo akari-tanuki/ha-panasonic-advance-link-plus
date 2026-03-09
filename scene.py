@@ -24,26 +24,26 @@ async def async_setup_entry(
 ) -> None:
     """Set up scene platform from Hue group scenes."""
     api: AdvanceLinkPlusAPI = hass.data[DOMAIN][config_entry.entry_id]
-    echonet_lightsystem_entity_id: str = config_entry.data['echonet_lightsystem_entity_id']
+    echonet_scene_control_entity_id: str = config_entry.data['echonet_scene_control_entity_id']
 
     # add all current items in controller
     for group in api.groups:
         for scene in group.scenes:
-            async_add_entities([AdvanceLinkPlusSceneEntity(echonet_lightsystem_entity_id, api.houseId, scene, group)])
+            async_add_entities([AdvanceLinkPlusSceneEntity(echonet_scene_control_entity_id, api.houseId, scene, group)])
 
 class AdvanceLinkPlusSceneEntity(SceneEntity):
     """Representation of a Scene entity from Hue Scenes."""
 
     def __init__(
         self,
-        echonet_lightsystem_entity_id: str,
+        echonet_scene_control_entity_id: str,
         houseId: str,
         scene: AdvanceLinkScene,
         group: AdvanceLinkGroup,
     ) -> None:
         """Initialize the entity."""
         super().__init__()
-        self.echonet_lightsystem_entity_id = echonet_lightsystem_entity_id
+        self.echonet_scene_control_entity_id = echonet_scene_control_entity_id
         self.houseId = houseId
         self.scene = scene
         self.group = group
@@ -55,8 +55,8 @@ class AdvanceLinkPlusSceneEntity(SceneEntity):
 
     async def async_activate(self, **kwargs: Any) -> None:
         """Activate Advance Link Plus scene."""
-        #self.hass.states.set(self.echonet_lightsystem_entity_id, str(self.scene.id), force_update=True)
-        await self.hass.services.async_call("number", "set_value", {"entity_id": self.echonet_lightsystem_entity_id, "value": self.scene.id})
+        #self.hass.states.set(self.echonet_scene_control_entity_id, str(self.scene.id), force_update=True)
+        await self.hass.services.async_call("number", "set_value", {"entity_id": self.echonet_scene_control_entity_id, "value": self.scene.id})
 
     @property
     def unique_id(self):
