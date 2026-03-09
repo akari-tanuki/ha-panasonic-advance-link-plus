@@ -1,28 +1,34 @@
 """The Panasonic Advance Link Plus integration."""
 from __future__ import annotations
+
 from .api import AdvanceLinkPlusAPI
+from .const import (
+    CONF_APP_VERSION,
+    CONF_HOUSE_ID,
+    CONF_MOBILE_ID,
+    CONF_TOKEN,
+    DEFAULT_APP_VERSION,
+    DOMAIN,
+)
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-
-from .const import DOMAIN
 
 PLATFORMS: list[Platform] = [Platform.SCENE]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Advance Link Plus from a config entry."""
-
     api = AdvanceLinkPlusAPI()
-    await api.connect(entry.data["host"], entry.data["port"])
+    await api.connect(
+        entry.data[CONF_HOUSE_ID],
+        entry.data[CONF_MOBILE_ID],
+        entry.data[CONF_TOKEN],
+        entry.data.get(CONF_APP_VERSION, DEFAULT_APP_VERSION),
+    )
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = api
-    # TODO 1. Create API instance
-    # TODO 2. Validate the API connection (and authentication)
-    # TODO 3. Store an API object for your platforms to access
-    # hass.data[DOMAIN][entry.entry_id] = MyApi(...)
 
-    # await api.async_config_entry_first_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     return True
@@ -33,5 +39,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         hass.data[DOMAIN].pop(entry.entry_id)
 
-    # return unload_ok
     return True
