@@ -128,4 +128,4 @@ Scene activation works by setting the ECHONET Lite scene control entity's value 
 
 ## License
 
-This project is provided as-is for personal use.
+This project is licensed under the [MIT License](LICENSE.md).
