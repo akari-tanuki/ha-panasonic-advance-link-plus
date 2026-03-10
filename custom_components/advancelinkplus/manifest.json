@@ -1,0 +1,12 @@
+{
+  "domain": "advancelinkplus",
+  "name": "Panasonic Advance Link Plus",
+  "documentation": "https://github.com/akari-tanuki/ha-panasonic-advance-link-plus",
+  "issue_tracker": "https://github.com/akari-tanuki/ha-panasonic-advance-link-plus/issues",
+  "config_flow": true,
+  "dependencies": ["frontend"],
+  "codeowners": ["@akari-tanuki"],
+  "requirements": [],
+  "version": "0.1.0",
+  "iot_class": "cloud_polling"
+}

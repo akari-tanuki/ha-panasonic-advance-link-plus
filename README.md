@@ -46,34 +46,27 @@ Configure per-switch brightness and on/off state. Dimmable switches show a brigh
 ## Prerequisites
 
 - A Panasonic Advance Link Plus system with cloud access configured
-- The [ECHONET Lite](https://github.com/scottyphillips/echonetlite_homeassistant) integration set up in Home Assistant, with the lighting controller's scene control entity available
-- Your Advance Link Plus credentials (House ID, Mobile ID, Token) — these can be extracted from the official mobile app's network traffic
+- The [echonetlite_homeassistant](https://github.com/scottyphillips/echonetlite_homeassistant) integration installed and configured first — this exposes the lighting controller's scene control entity required by this integration
+- Your Advance Link Plus credentials (House ID, Mobile ID, Token) — these can be extracted from the official mobile app data folder (root possibly required)
 
 ## Installation
 
-1. Copy the `advancelinkplus` folder into your Home Assistant `custom_components/` directory:
+### Install using HACS (recommended)
 
-   ```
-   custom_components/
-     advancelinkplus/
-       __init__.py
-       api.py
-       config_flow.py
-       const.py
-       manifest.json
-       panel_api.py
-       scene.py
-       strings.json
-       translations/
-         en.json
-       www/
-         lit.js
-         panel.js
-   ```
+1. Install [HACS](https://hacs.xyz/) if you haven't already.
+2. In Home Assistant, go to **HACS > Integrations > ⋮ (top-right menu) > Custom repositories**.
+3. Enter the repository URL: `https://github.com/akari-tanuki/ha-panasonic-advance-link-plus`
+4. Select **Integration** as the category and click **Add**.
+5. Search for **Panasonic Advance Link Plus** in HACS and click **Download**.
+6. Restart Home Assistant.
+7. Go to **Settings > Devices & Services > Add Integration** and search for **Panasonic Advance Link Plus**.
 
-2. Restart Home Assistant.
+### Manual installation
 
-3. Go to **Settings > Devices & Services > Add Integration** and search for **Panasonic Advance Link Plus**.
+1. Download or clone this repository.
+2. Copy the `custom_components/advancelinkplus` folder into your Home Assistant `config/custom_components/` directory.
+3. Restart Home Assistant.
+4. Go to **Settings > Devices & Services > Add Integration** and search for **Panasonic Advance Link Plus**.
 
 ## Configuration
 
